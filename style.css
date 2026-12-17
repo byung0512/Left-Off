@@ -1,0 +1,316 @@
+/* ==========================================================
+   어디까지 봤더라 — 깔끔한 노트 디자인
+   ========================================================== */
+
+:root {
+  --bg: #efece5;          /* 책상 */
+  --paper: #fffdf8;       /* 종이 */
+  --paper-2: #f6f2e9;
+  --line: #e2dccd;
+  --ink: #1f2433;
+  --muted: #6b6a66;
+  --manga: #f6b3ae;       /* 파스텔 코랄 */
+  --webtoon: #a8ddd4;     /* 파스텔 민트 */
+  --anime: #cbbdf2;       /* 파스텔 라벤더 */
+  --manga-d: #e08a84;     /* 목록 띠용 약간 진한 색 */
+  --webtoon-d: #6fc2b5;
+  --anime-d: #a392e0;
+  --radius: 10px;
+  --font: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+  --display: "Black Han Sans", "Noto Sans KR", sans-serif;  /* 처음 쓰던 제목 폰트 */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.6;
+}
+
+/* ---------- 머리글 ---------- */
+.top {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 36px 20px 8px;
+}
+.top h1 {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.top p { margin: 6px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+.wrap { max-width: 760px; margin: 0 auto; padding: 16px 20px 48px; }
+.wrap [hidden] { display: none !important; }
+
+/* ---------- 기본 부품 ---------- */
+button, input, select { font: inherit; color: inherit; }
+
+button {
+  background: var(--ink);
+  color: #fff;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.12s, box-shadow 0.12s;
+}
+button:hover { background: #343a52; }
+button:active { transform: translateY(1px) scale(0.98); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+button.ghost:hover { background: var(--paper-2); }
+button.danger {
+  background: transparent;
+  color: #a3262f;
+  border: 1px solid #e3bcc0;
+}
+button.danger:hover { background: #fbeeee; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .drop:focus-within {
+  outline: 3px solid #7f9bff;
+  outline-offset: 2px;
+}
+
+input, select {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  min-width: 0;
+}
+input::placeholder { color: #9a978f; }
+
+.row { display: flex; gap: 8px; margin-top: 8px; }
+.row > input, .row > select { flex: 1; }
+
+/* ---------- 노트 종이 패널 ---------- */
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: 0 1px 2px rgba(60, 50, 30, 0.06), 0 6px 16px rgba(60, 50, 30, 0.06);
+}
+
+/* ---------- 처음 화면: 노트 표지 ---------- */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 6px;
+}
+@media (max-width: 640px) { .home-grid { grid-template-columns: 1fr; } }
+
+.sec-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: 190px;
+  padding: 20px 18px 18px 30px;
+  border: 0;
+  border-radius: 4px 12px 12px 4px;
+  text-align: left;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(30, 25, 10, 0.12), 0 8px 18px rgba(30, 25, 10, 0.14);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.sec-card::before {         /* 책등 */
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 14px;
+  background: rgba(0, 0, 0, 0.07);
+  border-radius: 4px 0 0 4px;
+}
+.sec-card:hover {
+  background-image: none;
+  filter: none;
+  transform: translateY(-4px) rotate(-1.2deg);
+  box-shadow: 0 2px 4px rgba(30, 25, 10, 0.2), 0 16px 26px rgba(30, 25, 10, 0.18);
+}
+.sec-card:active { transform: translateY(0) rotate(0deg) scale(0.98); }
+.sec-card.만화 { background: var(--manga); }
+.sec-card.웹툰 { background: var(--webtoon); }
+.sec-card.애니 { background: var(--anime); }
+.sec-name { font-weight: 700; font-size: 1.9rem; line-height: 1.15; letter-spacing: -0.02em; }
+.sec-count { font-size: 0.92rem; opacity: 0.75; }
+
+/* ---------- 섹션 화면 ---------- */
+.section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.section-head h2 { flex: 1; margin: 0; font-weight: 700; font-size: 1.6rem; letter-spacing: -0.02em; }
+.add-panel { margin-bottom: 16px; }
+.add-panel h3 { margin: 0 0 14px; font-size: 1.05rem; }
+
+/* ---------- 검색 ---------- */
+.search { width: 100%; margin-bottom: 14px; padding: 10px 14px; border-radius: 999px; }
+.home-results { margin-bottom: 16px; }
+
+/* ---------- 추가하기: 올리기 / 촬영 ---------- */
+.pick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 22px 8px;
+  border: 1.5px dashed #b9b3a2;
+  border-radius: var(--radius);
+  background: #fff;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.12s, border-color 0.12s, transform 0.12s;
+}
+.drop:hover { background: var(--paper-2); border-color: var(--ink); }
+.drop:active { transform: scale(0.98); }
+.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.drop-main { font-weight: 700; font-size: 1.05rem; }
+.drop-sub { color: var(--muted); font-size: 0.85rem; }
+
+#preview {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  margin-top: 14px;
+  border-radius: 8px;
+  background: var(--paper-2);
+}
+
+.status { margin: 14px 0 0; font-size: 0.92rem; color: var(--muted); }
+.status.ok { color: #14705a; }
+.status.warn { color: #96560a; }
+.status.error { color: #b3223f; }
+
+/* ---------- 인식 결과 ---------- */
+.candidate {
+  margin-top: 16px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ink);
+  border-radius: 8px;
+  animation: pop 0.22s ease;
+}
+.candidate h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.candidate p { margin: 0 0 10px; color: var(--muted); font-size: 0.92rem; }
+.candidate .row { margin-top: 0; }
+@keyframes pop {
+  from { opacity: 0; transform: translateY(6px) rotate(-0.6deg); }
+  to   { opacity: 1; transform: none; }
+}
+
+.similar-title { margin: 20px 0 6px; font-size: 0.95rem; }
+.similar { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.similar details { background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.similar summary { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; cursor: pointer; }
+.similar .sim-name { font-weight: 700; }
+.similar .sim-pct { color: var(--muted); font-size: 0.88rem; }
+.similar .sim-body { padding: 0 12px 12px; }
+.similar .sim-body p { margin: 0 0 8px; color: var(--muted); font-size: 0.92rem; }
+
+/* ---------- 직접 등록 ---------- */
+.manual { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 12px; }
+.manual summary { cursor: pointer; font-weight: 500; }
+.manual-block { margin-top: 14px; display: block; }
+.manual-block > label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 2px; }
+.manual-block > input, .manual-block > select { width: 100%; }
+.field-label { display: block; margin: 10px 0 2px; font-size: 0.9rem; color: var(--muted); }
+
+/* ---------- 장르 필터 ---------- */
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.tabs button {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 0.92rem;
+}
+.tabs button:hover { background: var(--paper-2); }
+.tabs button[aria-pressed="true"],
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* ---------- 작품 목록 (왼쪽 띠 색 = 분류) ---------- */
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list li button {
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.list li button:hover { background: var(--paper-2); transform: translateX(2px); }
+.list li button[aria-current="true"] { border-color: var(--ink); background: var(--paper-2); }
+.list li.웹툰 button { border-left-color: var(--webtoon-d); }
+.list li.만화 button { border-left-color: var(--manga-d); }
+.list li.애니 button { border-left-color: var(--anime-d); }
+.item-title { font-weight: 700; }
+.item-meta { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+.item-genre {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.empty { color: var(--muted); padding: 18px 4px; }
+
+/* ---------- 작품 상세 ---------- */
+.detail { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.detail h3 { margin: 0; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; }
+.detail .info { color: var(--muted); font-size: 0.92rem; margin: 4px 0 14px; }
+.first-row { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
+.progress { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.progress input[type="number"] { width: 84px; text-align: center; font-weight: 700; }
+.progress .step { padding: 8px 12px; }
+.detail form { margin-top: 14px; display: grid; grid-template-columns: 84px 1fr auto; gap: 8px; }
+@media (max-width: 480px) { .detail form { grid-template-columns: 1fr; } }
+
+.timeline { list-style: none; margin: 16px 0 0; padding: 0; }
+.timeline li { display: grid; grid-template-columns: 96px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.timeline .when { color: var(--muted); font-size: 0.85rem; }
+.timeline .ep { font-weight: 700; margin-right: 6px; }
+.detail-actions { margin-top: 16px; display: flex; justify-content: flex-end; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  .sec-card:hover, .list li button:hover { transform: none; }
+}
+
+/* ---------- 제목 폰트: 처음 쓰던 Black Han Sans ---------- */
+.top h1,
+.section-head h2,
+.sec-name,
+.detail h3,
+.drop-main {
+  font-family: var(--display);
+  font-weight: 400;
+}
+.top h1 { letter-spacing: -0.01em; }
+
+/* ---------- 작품 상세의 장르 버튼 줄 (장르 여러 개 고르기용, 새로 추가한 부분) ---------- */
+.genre-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; }
+.genre-row > span { padding-top: 5px; color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+.genre-row .tabs { margin-bottom: 0; }
+.genre-row .tabs button { padding: 3px 11px; font-size: 0.88rem; }
