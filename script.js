@@ -51,6 +51,7 @@ let selectedId = null;
 const models = {};   // 섹션 이름 → 불러온 Teachable Machine 모델
 let currentGenre = "전체";
 let query = "";            // 섹션 안 검색어
+let pendingThumb = "";     // 방금 올린 이미지의 작은 복사본 (등록할 때 작품에 붙임)
 let candidateName = null;
 
 const $ = (id) => document.getElementById(id);
@@ -78,6 +79,29 @@ function el(tag, props = {}, ...kids) {
   });
   kids.flat().forEach((c) => c && node.append(c));
   return node;
+}
+
+/* 올린 이미지를 작게 줄여서(가로세로 최대 320px) 문자열로 바꿔요.
+   브라우저 저장 공간(localStorage)은 작아서, 원본 그대로 저장하지 않아요. */
+function makeThumb(file, max = 320) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const ratio = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * ratio));
+      canvas.height = Math.max(1, Math.round(img.height * ratio));
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";                       // 투명 배경 PNG가 검게 나오지 않게
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.75));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(""); };
+    img.src = url;
+  });
 }
 
 function today() {
@@ -185,9 +209,18 @@ function actionButton(name) {
 
 function showCandidate(name, info, prob) {
   const box = $("candidate");
+  const shot = $("preview");   // 방금 내가 올린 이미지를 제목 옆에 같이 보여 줘요
+  const mine = !shot.hidden && shot.getAttribute("src")
+    ? el("img", { class: "cand-img", src: shot.getAttribute("src"), alt: "내가 올린 이미지" })
+    : null;
   box.replaceChildren(
-    el("h3", { text: `${name} (${Math.round(prob * 100)}% 일치)` }),
-    el("p", { text: describe(info) }),
+    el("div", { class: "cand-head" },
+      mine,
+      el("div", {},
+        el("h3", { text: `${name} (${Math.round(prob * 100)}% 일치)` }),
+        el("p", { text: describe(info) })
+      )
+    ),
     el("div", { class: "row" }, actionButton(name))
   );
   box.hidden = false;
@@ -227,7 +260,7 @@ function infoLine(info) {
 function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
 function addWork(data) {
-  const work = { id: newId(), progress: 0, status: "보는 중", logs: [], unit: "화", firstWatched: today(), ...data };
+  const work = { id: newId(), progress: 0, status: "보는 중", logs: [], unit: "화", firstWatched: today(), image: pendingThumb, ...data };
   works.unshift(work);
   saveWorks();
   currentSection = work.type;
@@ -272,10 +305,13 @@ function resetFilters() {
 function workItem(w, showType) {
   return el("li", { class: w.type },
     el("button", { type: "button", "aria-current": String(w.id === selectedId), onclick: () => selectWork(w.id) },
-      el("span", {},
-        el("span", { class: "item-title", text: w.title }),
-        showType ? el("span", { class: "item-genre", text: w.type }) : null,
-        genresOf(w).map((g) => el("span", { class: "item-genre", text: g }))
+      el("span", { class: "item-left" },
+        w.image ? el("img", { class: "thumb", src: w.image, alt: "" }) : null,
+        el("span", {},
+          el("span", { class: "item-title", text: w.title }),
+          showType ? el("span", { class: "item-genre", text: w.type }) : null,
+          genresOf(w).map((g) => el("span", { class: "item-genre", text: g }))
+        )
       ),
       el("span", { class: "item-meta", text: `${w.progress}${w.unit}까지 · ${w.status}` })
     )
@@ -356,6 +392,7 @@ function closeAddPanel() {
   $("preview").hidden = true;
   $("file-input").value = "";
   $("camera-input").value = "";
+  pendingThumb = "";
 }
 
 function renderList() {
@@ -450,9 +487,24 @@ function renderDetail() {
         )))
   );
 
+  const imgInput = el("input", { type: "file", accept: "image/*" });
+  imgInput.addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const t = await makeThumb(f);
+    if (t) { w.image = t; saveWorks(); render(); }
+  });
+  const imgBtn = el("label", { class: "img-btn" }, w.image ? "이미지 바꾸기" : "이미지 추가", imgInput);
+
   box.replaceChildren(
-    el("h3", { text: w.title }),
-    el("p", { class: "info", text: `${w.type} · ${infoLine(w) || "정보 없음"}` }),
+    el("div", { class: "detail-head" },
+      w.image ? el("img", { class: "detail-img", src: w.image, alt: `${w.title} 표지` }) : null,
+      el("div", {},
+        el("h3", { text: w.title }),
+        el("p", { class: "info", text: `${w.type} · ${infoLine(w) || "정보 없음"}` }),
+        imgBtn
+      )
+    ),
     el("label", { class: "first-row" }, document.createTextNode("처음 본 날 "), firstInput),
     el("div", { class: "progress" },
       el("button", { type: "button", class: "ghost step", text: "−1", onclick: () => setProgress(w.progress - 1) }),
@@ -501,6 +553,8 @@ async function handleFile(e) {
   img.dataset.url = url;
   img.src = url;
   img.hidden = false;
+  pendingThumb = "";
+  makeThumb(file).then((t) => { pendingThumb = t; });
   try { await img.decode(); } catch (err) { /* 일부 브라우저는 decode 실패해도 표시는 됨 */ }
   classify();
 }
